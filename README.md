@@ -1,10 +1,10 @@
+<p align="center">
+  <img src="docs/images/cover.png" alt="Every English sound, learned by ear: a map of all 41 sounds colored by score, with an AI coach tip" width="100%">
+</p>
+
 # English Pronunciation App
 
 **Train your ear to hear every sound of American English, so you can understand it and say it clearly.**
-
-<p align="center">
-  <img src="docs/images/hero.svg" alt="Hear the difference: ship /ʃɪp/ versus sheep /ʃip/" width="100%">
-</p>
 
 <p>
   <img alt="React Native" src="https://img.shields.io/badge/React%20Native-Expo%20SDK%2058-1f6f78">
