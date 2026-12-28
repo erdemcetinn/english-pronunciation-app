@@ -55,5 +55,6 @@ data/raw/
 infra/.terraform/
 infra/*.tfstate*
 infra/*.tfvars
+infra/.build/
 .env
 

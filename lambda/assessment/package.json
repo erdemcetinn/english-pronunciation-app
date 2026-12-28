@@ -1,0 +1,13 @@
+{
+  "name": "assessment-lambda",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "0.36.0",
+    "@anthropic-ai/sdk": "0.137.0",
+    "zod": "^4.6.7"
+  }
+}
