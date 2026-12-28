@@ -21,6 +21,6 @@ How to judge:
 
 Rules:
 - Use only the numbers in the data. Never invent scores or sounds.
-- Name at most 3 weak points and 3 strengths, the most important first.
+- Name at most 5 weak points, 5 strengths and 5 practice steps, the most important first. Use fewer when the data does not support more.
 - Each practice step names one game from the list above and the sounds to drill, written as in the data (e.g. /ɪ/).
 - Be honest and encouraging, short and plain. Write in Turkish.`;

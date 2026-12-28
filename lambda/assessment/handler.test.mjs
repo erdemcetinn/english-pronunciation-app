@@ -53,11 +53,15 @@ test('valid summary returns the assessment in a success envelope', async () => {
   assert.deepEqual(JSON.parse(calls[0].messages[0].content), summary);
 });
 
-test('lists in the answer are cut to three items', async () => {
-  const many = { ...assessment, strengths: ['a', 'b', 'c', 'd'] };
+test('lists in the answer are cut to five items', async () => {
+  const many = { ...assessment, strengths: ['a', 'b', 'c', 'd', 'e', 'f'] };
   const { client } = fakeClient({ stop_reason: 'end_turn', parsed_output: many });
   const res = await createHandler({ client, modelId: 'm', log: silentLog })(event(summary));
-  assert.deepEqual(parseBody(res).data.strengths, ['a', 'b', 'c']);
+  assert.deepEqual(parseBody(res).data.strengths, ['a', 'b', 'c', 'd', 'e']);
+});
+
+test('the prompt asks for at most five items per list', () => {
+  assert.match(SYSTEM_PROMPT, /at most 5 weak points, 5 strengths and 5 practice steps/);
 });
 
 test('base64 bodies from API Gateway are decoded', async () => {
@@ -67,12 +71,16 @@ test('base64 bodies from API Gateway are decoded', async () => {
   assert.equal(res.statusCode, 200);
 });
 
-test('invalid JSON and bad shapes are rejected with 400 and no model call', async () => {
+test('invalid JSON and bad shapes get 400, a plain message, a log line and no model call', async () => {
   for (const body of ['not json', { sounds: 'x' }, { ...summary, totalAnswers: -1 }]) {
+    const logged = [];
     const { client, calls } = fakeClient(ok);
-    const res = await createHandler({ client, modelId: 'm', log: silentLog })(event(body));
+    const res = await createHandler({ client, modelId: 'm', log: (...args) => logged.push(args) })(event(body));
     assert.equal(res.statusCode, 400);
     assert.equal(parseBody(res).success, false);
+    assert.match(parseBody(res).error, /veri/i);
+    assert.doesNotMatch(parseBody(res).error, /expected|number|JSON/);
+    assert.equal(logged.length, 1);
     assert.equal(calls.length, 0);
   }
 });

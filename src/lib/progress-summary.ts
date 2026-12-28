@@ -9,6 +9,8 @@ import {
 
 /** A trend needs this many answers, so each half has enough to compare. */
 export const TREND_MIN_ATTEMPTS = 10;
+/** A slower answer means the player looked away, not a real reaction time. */
+export const MAX_REACTION_MS = 10_000;
 
 export interface SoundInfo {
   /** IPA shown to the reader, e.g. /ɪ/. */
@@ -94,7 +96,9 @@ export function buildProgressSummary(
 ): ProgressSummary {
   const soundLabel = (id: string) => soundInfo[id]?.label ?? id;
   const soundExtra = (id: string) => ({ notInTurkish: soundInfo[id]?.notInTurkish ?? false });
-  const letterExtra = (_id: string, attempts: readonly Attempt[]) => ({ avgCorrectMs: averageCorrectMs(attempts) });
+  const letterExtra = (_id: string, attempts: readonly Attempt[]) => ({
+    avgCorrectMs: averageCorrectMs(attempts.filter((a) => a.ms === undefined || a.ms <= MAX_REACTION_MS)),
+  });
 
   const games = Object.entries(logs.games).map(([game, log]) => summarizeGame(game, log));
   return {

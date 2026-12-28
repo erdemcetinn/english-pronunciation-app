@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
+import type { ProgressLogs } from '@/lib/progress-summary';
 import { recordAttempt, type Attempt, type AttemptLog } from '@/lib/skill-score';
 
 /** sounds: phoneme ids from the listening games · letters: A-Z from the letter games */
@@ -82,4 +83,19 @@ export function useSkillLog(kind: SkillKind): AttemptLog {
 /** Scores from one game only. */
 export function useGameLog(game: GameId): AttemptLog {
   return useSyncExternalStore(subscribe, () => logs[`game:${game}`] ?? EMPTY);
+}
+
+/** Every log at once, shaped for the progress summary (AI assessment). */
+export function useProgressLogs(): ProgressLogs {
+  const all = useSyncExternalStore(subscribe, () => logs);
+  return useMemo(
+    () => ({
+      sounds: all.sounds ?? EMPTY,
+      letters: all.letters ?? EMPTY,
+      games: Object.fromEntries(
+        (Object.keys(GAME_KIND) as GameId[]).map((game) => [game, all[`game:${game}`] ?? EMPTY]),
+      ),
+    }),
+    [all],
+  );
 }

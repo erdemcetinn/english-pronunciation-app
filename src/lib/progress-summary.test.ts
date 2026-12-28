@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildProgressSummary, TREND_MIN_ATTEMPTS } from './progress-summary.ts';
+import { buildProgressSummary, MAX_REACTION_MS, TREND_MIN_ATTEMPTS } from './progress-summary.ts';
 import type { Attempt } from './skill-score.ts';
 
 const right = (extra: Partial<Attempt> = {}): Attempt => ({ isCorrect: true, at: 0, ...extra });
@@ -69,4 +69,11 @@ test('unknown sound ids fall back to the id as label', () => {
   const summary = buildProgressSummary({ ...empty, sounds: { zz: times(5, () => right()) } }, soundInfo);
   assert.equal(summary.sounds[0].label, 'zz');
   assert.equal(summary.sounds[0].notInTurkish, false);
+});
+
+test('reaction times over MAX_REACTION_MS (player looked away) are left out of the average', () => {
+  const attempts = [...times(4, () => right({ ms: 1000 })), right({ ms: 95_000 })];
+  const summary = buildProgressSummary({ ...empty, letters: { E: attempts } }, soundInfo);
+  assert.equal(MAX_REACTION_MS, 10_000);
+  assert.equal(summary.letters[0].avgCorrectMs, 1000);
 });

@@ -23,6 +23,7 @@ export default function TestLayout() {
         options={{ title: 'Spelling', headerRight: () => <ScoresButton game="spelling" /> }}
       />
       <Stack.Screen name="scores/[game]" options={{ title: 'Scores' }} />
+      <Stack.Screen name="assessment" options={{ title: 'AI coach' }} />
     </Stack>
   );
 }

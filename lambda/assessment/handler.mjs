@@ -4,12 +4,13 @@ import { SYSTEM_PROMPT } from './prompt.mjs';
 import { assessmentSchema, progressSummarySchema } from './schemas.mjs';
 
 const MAX_TOKENS = 16_000;
-const MAX_LIST_ITEMS = 3;
+const MAX_LIST_ITEMS = 5;
 // No thinking: the app already computed the numbers, and thinking pushed Opus 4.6
 // past API Gateway's 29 s limit (measured ~17 s without it).
 const EFFORT = 'medium';
 
 const FAILED_MESSAGE = 'Şu an değerlendirme hazırlanamadı. Biraz sonra tekrar dene.';
+const INVALID_MESSAGE = 'Uygulamadan gelen veri okunamadı. Uygulamayı güncelleyip tekrar dene.';
 
 const respond = (statusCode, data, error = null) => ({
   statusCode,
@@ -26,7 +27,9 @@ function readSummary(event) {
     return { error: 'Body must be JSON' };
   }
   const result = progressSummarySchema.safeParse(json);
-  return result.success ? { summary: result.data } : { error: result.error.issues[0]?.message ?? 'Invalid summary' };
+  if (result.success) return { summary: result.data };
+  const issue = result.error.issues[0];
+  return { error: issue ? `${issue.path.join('.')}: ${issue.message}` : 'Invalid summary' };
 }
 
 const trimLists = (a) => ({
@@ -40,7 +43,10 @@ const trimLists = (a) => ({
 export function createHandler({ client, modelId, log = console.error }) {
   return async function handler(event) {
     const { summary, error } = readSummary(event);
-    if (error) return respond(400, null, error);
+    if (error) {
+      log('Invalid summary', { error });
+      return respond(400, null, INVALID_MESSAGE);
+    }
 
     try {
       const response = await client.messages.parse({
