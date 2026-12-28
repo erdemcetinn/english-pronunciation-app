@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { OptionState } from '@/components/answer-option';
+import { FocusBanner } from '@/components/focus-banner';
 import { ListenButton } from '@/components/listen-button';
 import { ScoreHeader } from '@/components/score-header';
 import { ToggleChip } from '@/components/toggle-chip';
@@ -13,14 +15,18 @@ import { GAME_VOWEL_IDS, VOWEL_DISTRACTORS } from '@/data/vowel-distractors';
 import { getIpaSegments, getPracticeWords } from '@/data/words';
 import { useSeenWords } from '@/hooks/use-seen-words';
 import { useTheme } from '@/hooks/use-theme';
+import { focusedVowels, parseFocusParam, pickFocused } from '@/lib/focus';
 import { INITIAL_SCORE, scoreAnswer } from '@/lib/listening-game';
 import { playWord, prefetchWords } from '@/lib/play-word';
 import { pickFresh } from '@/lib/pick-fresh';
+import { soundWeightNow } from '@/lib/practice-focus';
 import { recordAnswer } from '@/lib/skill-store';
 import { shuffled, type SeenMap } from '@/lib/practice-session';
 import { nextVowelRound, type VowelRound } from '@/lib/vowel-game';
 
 const GAME_VOWELS = PHONEMES.filter((p) => GAME_VOWEL_IDS.includes(p.id));
+const GAME_VOWEL_SET: ReadonlySet<string> = new Set(GAME_VOWEL_IDS);
+type GameVowel = (typeof GAME_VOWELS)[number];
 // All vowel symbols (incl. unstressed ə/ɚ) so stress detection sees every vowel.
 const VOWEL_SYMBOLS = new Set(
   PHONEMES.filter((p) => p.group === 'monophthong' || p.group === 'diphthong').map((p) => p.ipa),
@@ -28,10 +34,10 @@ const VOWEL_SYMBOLS = new Set(
 
 const SEEN_LIST_ID = 'game-vowel';
 
-/** Next round, preferring words the player hasn't seen yet. */
-const newRound = (seen: SeenMap): VowelRound | null =>
+/** Next round: focused vowels most often, then weak ones, and unseen words first. */
+const newRound = (vowels: readonly GameVowel[], focusIds: readonly string[], seen: SeenMap): VowelRound | null =>
   nextVowelRound({
-    vowels: GAME_VOWELS,
+    vowels,
     distractors: VOWEL_DISTRACTORS,
     shuffle: shuffled,
     wordsFor: getPracticeWords,
@@ -39,6 +45,13 @@ const newRound = (seen: SeenMap): VowelRound | null =>
     vowelSymbols: VOWEL_SYMBOLS,
     random: Math.random,
     pickWord: (words) => pickFresh(words, seen, Math.random),
+    pickVowel: (choices) =>
+      pickFocused(
+        choices,
+        choices.filter((v) => focusIds.includes(v.id)),
+        (v) => soundWeightNow(v.id),
+        Math.random,
+      ),
   });
 
 function optionState(id: string, round: VowelRound, answer: string | null): OptionState {
@@ -47,7 +60,20 @@ function optionState(id: string, round: VowelRound, answer: string | null): Opti
   return id === answer ? 'wrong' : 'neutral';
 }
 
+/** Reads an optional ?focus=ih,iy and restarts the game whenever it changes. */
 export default function FindTheVowelScreen() {
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const focusIds = useMemo(() => parseFocusParam(focus, GAME_VOWEL_SET), [focus]);
+  // One focused vowel also plays its look-alikes, so the answer isn't always the same.
+  const vowels = useMemo(() => {
+    const ids = focusedVowels(focusIds, VOWEL_DISTRACTORS, GAME_VOWEL_SET);
+    const focused = GAME_VOWELS.filter((v) => ids.includes(v.id));
+    return focused.length > 0 ? focused : GAME_VOWELS;
+  }, [focusIds]);
+  return <FindTheVowelGame key={focusIds.join(',')} vowels={vowels} focusIds={focusIds} />;
+}
+
+function FindTheVowelGame({ vowels, focusIds }: { vowels: readonly GameVowel[]; focusIds: readonly string[] }) {
   const colors = useTheme();
   const { seen, markSeen } = useSeenWords(SEEN_LIST_ID);
   const [round, setRound] = useState<VowelRound | null>(null);
@@ -60,12 +86,12 @@ export default function FindTheVowelScreen() {
   // Start once the seen history has loaded, so the first rounds are fresh too.
   useEffect(() => {
     if (!seen || isStarted) return;
-    const first = newRound(seen);
+    const first = newRound(vowels, focusIds, seen);
     setRound(first);
     // Treat the current word as seen so the upcoming round can't repeat it.
-    setUpcoming(newRound(first ? { ...seen, [first.word]: Date.now() } : seen));
+    setUpcoming(newRound(vowels, focusIds, first ? { ...seen, [first.word]: Date.now() } : seen));
     setIsStarted(true);
-  }, [seen, isStarted]);
+  }, [vowels, focusIds, seen, isStarted]);
 
   useEffect(() => {
     if (!round) return;
@@ -105,7 +131,7 @@ export default function FindTheVowelScreen() {
 
   const goNext = () => {
     setRound(upcoming);
-    setUpcoming(newRound(upcoming ? { ...seen, [upcoming.word]: Date.now() } : (seen ?? {})));
+    setUpcoming(newRound(vowels, focusIds, upcoming ? { ...seen, [upcoming.word]: Date.now() } : (seen ?? {})));
     setAnswer(null);
   };
 
@@ -115,6 +141,7 @@ export default function FindTheVowelScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.container}>
       <ScoreHeader score={score} />
+      <FocusBanner ids={focusIds} allLabel="All vowels" />
       <View style={styles.toggleRow}>
         <ToggleChip label="Hide word" isOn={isWordHidden} onToggle={() => setIsWordHidden(!isWordHidden)} />
       </View>

@@ -27,15 +27,17 @@ interface RoundSource {
   random: () => number;
   /** Chooses the word, e.g. preferring unseen ones; default is uniform random. */
   pickWord?: (words: readonly string[]) => string | null;
+  /** Chooses the vowel, e.g. weak ones more often; default is uniform random. */
+  pickVowel?: (vowels: RoundSource['vowels']) => RoundSource['vowels'][number] | null;
 }
 
 const MAX_TRIES = 20;
 
-/** Picks a vowel uniformly, then a word whose primary-stressed vowel is that vowel, plus 3 options. */
+/** Picks a vowel (uniformly unless pickVowel is given), then a word whose primary-stressed vowel is that vowel, plus 3 options. */
 export function nextVowelRound(source: RoundSource): VowelRound | null {
-  const { vowels, distractors, shuffle, wordsFor, segmentsFor, vowelSymbols, random, pickWord } = source;
+  const { vowels, distractors, shuffle, wordsFor, segmentsFor, vowelSymbols, random, pickWord, pickVowel } = source;
   for (let attempt = 0; attempt < MAX_TRIES; attempt += 1) {
-    const vowel = vowels[Math.floor(random() * vowels.length)];
+    const vowel = pickVowel?.(vowels) ?? vowels[Math.floor(random() * vowels.length)];
     const candidates = wordsFor(vowel.id).filter((word) => {
       const segments = segmentsFor(word);
       return segments[stressedVowelIndex(segments, vowelSymbols)] === vowel.ipa;

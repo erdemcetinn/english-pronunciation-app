@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AnswerOption, type OptionState } from '@/components/answer-option';
+import { FocusBanner } from '@/components/focus-banner';
 import { ListenButton } from '@/components/listen-button';
 import { ScoreHeader } from '@/components/score-header';
 import { GAME_VOICES, SUCCESS_COLOR } from '@/constants/game';
@@ -10,17 +12,24 @@ import { MINIMAL_PAIRS } from '@/data/minimal-pairs';
 import { getPhonemeById } from '@/data/phonemes';
 import { useSeenWords } from '@/hooks/use-seen-words';
 import { useTheme } from '@/hooks/use-theme';
-import { INITIAL_SCORE, nextRound, pairKey, scoreAnswer, type Round } from '@/lib/listening-game';
+import { focusPairs, makePairPicker, parseFocusParam } from '@/lib/focus';
+import { INITIAL_SCORE, nextRound, pairKey, scoreAnswer, type MinimalPair, type Round } from '@/lib/listening-game';
 import { pickFresh } from '@/lib/pick-fresh';
 import type { SeenMap } from '@/lib/practice-session';
 import { playWord, prefetchWords } from '@/lib/play-word';
+import { SOUND_IDS, soundWeightNow } from '@/lib/practice-focus';
 import { recordAnswer } from '@/lib/skill-store';
 
 const SEEN_LIST_ID = 'game-pairs';
 
-/** Next round, preferring pairs the player hasn't seen yet. */
-const newRound = (previous: Round | null, seen: SeenMap) =>
-  nextRound(MINIMAL_PAIRS, previous?.pair ?? null, Math.random, (keys) => pickFresh(keys, seen, Math.random));
+/** Next round: weak contrasts come up more often, and within a contrast unseen pairs first. */
+const newRound = (pairs: readonly MinimalPair[], previous: Round | null, seen: SeenMap) =>
+  nextRound(
+    pairs,
+    previous?.pair ?? null,
+    Math.random,
+    makePairPicker(pairs, soundWeightNow, Math.random, (keys) => pickFresh(keys, seen, Math.random)),
+  );
 
 function contrastLabel(round: Round): string {
   const [a, b] = round.pair.contrast.map((id) => getPhonemeById(id)?.ipa ?? id);
@@ -37,7 +46,15 @@ function optionState(word: string, round: Round, answer: string | null): OptionS
   return word === answer ? 'wrong' : 'neutral';
 }
 
+/** Reads an optional ?focus=ih,iy and restarts the game whenever it changes. */
 export default function WordPairsScreen() {
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const focusIds = useMemo(() => parseFocusParam(focus, SOUND_IDS), [focus]);
+  const pairs = useMemo(() => focusPairs(MINIMAL_PAIRS, focusIds), [focusIds]);
+  return <WordPairsGame key={focusIds.join(',')} pairs={pairs} focusIds={focusIds} />;
+}
+
+function WordPairsGame({ pairs, focusIds }: { pairs: readonly MinimalPair[]; focusIds: readonly string[] }) {
   const colors = useTheme();
   const { seen, markSeen } = useSeenWords(SEEN_LIST_ID);
   const [round, setRound] = useState<Round | null>(null);
@@ -48,10 +65,10 @@ export default function WordPairsScreen() {
   // Start once the seen history has loaded, so the first rounds are fresh too.
   useEffect(() => {
     if (!seen || round) return;
-    const first = newRound(null, seen);
+    const first = newRound(pairs, null, seen);
     setRound(first);
-    setUpcoming(newRound(first, seen));
-  }, [seen, round]);
+    setUpcoming(newRound(pairs, first, seen));
+  }, [pairs, seen, round]);
 
   useEffect(() => {
     if (!round) return;
@@ -78,7 +95,7 @@ export default function WordPairsScreen() {
 
   const goNext = () => {
     setRound(upcoming);
-    setUpcoming(newRound(upcoming, seen ?? {}));
+    setUpcoming(newRound(pairs, upcoming, seen ?? {}));
     setAnswer(null);
   };
 
@@ -90,6 +107,7 @@ export default function WordPairsScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.container}>
       <ScoreHeader score={score} />
+      <FocusBanner ids={focusIds} allLabel="All pairs" />
 
       <Text style={[styles.contrast, { color: colors.textSecondary }]}>{contrastLabel(round)}</Text>
 

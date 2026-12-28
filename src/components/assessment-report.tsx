@@ -5,13 +5,23 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Assessment, AssessmentGame } from '@/lib/assessment';
+import { focusParamFromLabels } from '@/lib/practice-focus';
 
-const GAME_LINKS: Readonly<Record<AssessmentGame, { href: Href; title: string }>> = {
-  pairs: { href: '/test/pairs', title: 'Word pairs' },
-  vowel: { href: '/test/vowel', title: 'Find the vowel' },
-  'letters-speed': { href: '/test/letters-speed', title: 'Letter names: speed' },
-  spelling: { href: '/test/spelling', title: 'Spelling' },
+type GamePath = '/test/pairs' | '/test/vowel' | '/test/letters-speed' | '/test/spelling';
+
+const GAME_LINKS: Readonly<Record<AssessmentGame, { pathname: GamePath; title: string }>> = {
+  pairs: { pathname: '/test/pairs', title: 'Word pairs' },
+  vowel: { pathname: '/test/vowel', title: 'Find the vowel' },
+  'letters-speed': { pathname: '/test/letters-speed', title: 'Letter names: speed' },
+  spelling: { pathname: '/test/spelling', title: 'Spelling' },
 };
+
+/** Opens the game focused on the step's sounds or letters, when the game supports it. */
+function stepHref(game: AssessmentGame, sounds: readonly string[]): Href {
+  const focus = focusParamFromLabels(game, sounds);
+  const { pathname } = GAME_LINKS[game];
+  return focus ? { pathname, params: { focus } } : pathname;
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const colors = useTheme();
@@ -65,7 +75,7 @@ export function AssessmentReport({ assessment }: { assessment: Assessment }) {
             </Text>
             <Text style={body}>{step.tip}</Text>
             <Pressable
-              onPress={() => router.push(GAME_LINKS[step.game].href)}
+              onPress={() => router.push(stepHref(step.game, step.sounds))}
               accessibilityRole="button"
               hitSlop={8}>
               <Text style={[styles.link, { color: colors.accent }]}>Oyunu aç →</Text>

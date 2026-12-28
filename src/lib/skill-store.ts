@@ -75,6 +75,9 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Current combined log, read outside React (e.g. when a game picks its next round). */
+export const getSkillLog = (kind: SkillKind): AttemptLog => logs[kind] ?? EMPTY;
+
 /** Combined scores of all games of a kind (Sounds tab). */
 export function useSkillLog(kind: SkillKind): AttemptLog {
   return useSyncExternalStore(subscribe, () => logs[kind] ?? EMPTY);

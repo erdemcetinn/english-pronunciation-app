@@ -57,3 +57,21 @@ test('uses the word picker when given', () => {
   });
   assert.equal(round?.word, 'eat');
 });
+
+test('uses the vowel picker when given, instead of a uniform pick', () => {
+  const words: Record<string, string[]> = { see: ['s', 'i'], sit: ['s', 'ɪ', 't'] };
+  const round = nextVowelRound({
+    vowels: [
+      { id: 'iy', ipa: 'i' },
+      { id: 'ih', ipa: 'ɪ' },
+    ],
+    distractors: { iy: ['ih', 'ey'], ih: ['iy', 'eh'] },
+    shuffle: (ids) => [...ids],
+    wordsFor: (id) => (id === 'iy' ? ['see'] : ['sit']),
+    segmentsFor: (w) => words[w],
+    vowelSymbols: VOWELS,
+    random: () => 0,
+    pickVowel: (vowels) => vowels[1],
+  });
+  assert.equal(round?.vowelId, 'ih');
+});

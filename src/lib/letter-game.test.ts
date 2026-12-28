@@ -36,3 +36,9 @@ test('summarizeTimes: average and best, null when empty', () => {
   assert.deepEqual(summarizeTimes([]), { average: null, best: null });
   assert.deepEqual(summarizeTimes([900, 600, 1200]), { average: 900, best: 600 });
 });
+
+test('uses the target picker when given; options still come from the whole pool', () => {
+  const round = nextLetterRound({ pool: POOL, optionCount: 5, shuffle: keepOrder, random: () => 0, pickTarget: () => 'I' });
+  assert.equal(round.target, 'I');
+  assert.deepEqual([...round.options].sort(), [...POOL].sort());
+});

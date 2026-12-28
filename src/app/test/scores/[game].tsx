@@ -1,20 +1,27 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ScoreTile } from '@/components/score-tile';
 import { SkillCard } from '@/components/skill-card';
 import { GAME_SCORES } from '@/constants/game-scores';
 import { ipaLabel } from '@/constants/letters-game';
 import { letterLabel, soundLabel } from '@/constants/skill-labels';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { LETTERS } from '@/data/letters';
 import { getPhonemeById } from '@/data/phonemes';
 import { useTheme } from '@/hooks/use-theme';
-import { letterScore, soundScore, type Attempt } from '@/lib/skill-score';
+import { focusParam } from '@/lib/practice-focus';
+import { letterScore, soundScore, topConfusion, type Attempt } from '@/lib/skill-score';
 import { GAME_KIND, useGameLog, type GameId } from '@/lib/skill-store';
 
 const isGameId = (value: unknown): value is GameId => typeof value === 'string' && value in GAME_KIND;
+
+/** Focus for "Practice": the item plus what it's mixed up with; Find the vowel already offers look-alikes. */
+function practiceFocus(game: GameId, item: string, attempts: readonly Attempt[]): string | undefined {
+  const mixUp = game === 'vowel' ? null : topConfusion(attempts)?.id;
+  return focusParam(game, mixUp ? [item, mixUp] : [item]);
+}
 
 /** Tile text for a phoneme id or a letter. */
 function tileText(item: string, isSounds: boolean): { title: string; subtitle: string } {
@@ -29,6 +36,7 @@ function tileText(item: string, isSounds: boolean): { title: string; subtitle: s
 export default function GameScoresScreen() {
   const { game } = useLocalSearchParams<{ game: string }>();
   const colors = useTheme();
+  const router = useRouter();
   const log = useGameLog(isGameId(game) ? game : 'pairs');
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -44,6 +52,7 @@ export default function GameScoresScreen() {
   const isSounds = GAME_KIND[game] === 'sounds';
   const scoreOf = (attempts: readonly Attempt[]) => (isSounds ? soundScore(attempts) : letterScore(attempts));
   const selectedAttempts = selected ? (log[selected] ?? []) : [];
+  const focus = selected ? practiceFocus(game, selected, selectedAttempts) : undefined;
 
   return (
     <ScrollView
@@ -67,6 +76,14 @@ export default function GameScoresScreen() {
             formula={config.formula}
             sources={config.title}
           />
+          {focus && (
+            <Pressable
+              onPress={() => router.push({ pathname: `/test/${game}`, params: { focus } })}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.practice, { backgroundColor: colors.accent, opacity: pressed ? 0.8 : 1 }]}>
+              <Text style={styles.practiceText}>🎯 Practice this {isSounds ? 'sound' : 'letter'}</Text>
+            </Pressable>
+          )}
         </View>
       )}
 
@@ -97,5 +114,7 @@ const styles = StyleSheet.create({
   note: { fontSize: 13 },
   detail: { gap: Spacing.sm },
   detailTitle: { fontSize: 20, fontWeight: '700' },
+  practice: { paddingVertical: Spacing.sm + 4, borderRadius: Radius.md, alignItems: 'center' },
+  practiceText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
 });

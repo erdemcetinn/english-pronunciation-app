@@ -13,14 +13,16 @@ interface LetterRoundInput {
   optionCount: number;
   shuffle: Shuffle;
   random: Random;
+  /** Chooses the target, e.g. focused or weak letters; options still come from the whole pool. */
+  pickTarget?: (pool: readonly string[]) => string | null;
 }
 
 /**
  * Picks a random target and up to optionCount distinct options.
  * Repeats are allowed on purpose: with only 3 letters, "never the previous one" would give answers away.
  */
-export function nextLetterRound({ pool, optionCount, shuffle, random }: LetterRoundInput): LetterRound {
-  const target = pool[Math.floor(random() * pool.length)];
+export function nextLetterRound({ pool, optionCount, shuffle, random, pickTarget }: LetterRoundInput): LetterRound {
+  const target = pickTarget?.(pool) ?? pool[Math.floor(random() * pool.length)];
   const distractors = shuffle(pool.filter((l) => l !== target)).slice(0, optionCount - 1);
   return { target, options: shuffle([target, ...distractors]) };
 }

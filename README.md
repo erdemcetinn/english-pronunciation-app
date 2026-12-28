@@ -9,7 +9,7 @@ Most learners stall at the same point: they know the words, but they can't hear 
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-1f6f78">
   <img alt="Amazon Polly" src="https://img.shields.io/badge/Amazon%20Polly-10%20neural%20voices-c2622f">
   <img alt="AWS" src="https://img.shields.io/badge/S3%20%2B%20CloudFront-Terraform-7a4b9c">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-49%20passing-1f6f78">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-84%20passing-1f6f78">
 </p>
 
 > 🚧 In active development. Sound map, practice and three listening games and a spelling game work today. Type & Listen is next.
@@ -30,7 +30,11 @@ Most learners stall at the same point: they know the words, but they can't hear 
 
 **4. See where you're weak.** Every answer in the games is scored. Each sound gets a 0-100 score on the sound map (share of correct answers in your last 20, with the sound you mix it up with most), and a Letters view scores each letter name by speed and accuracy. Red, orange and green badges show what to practice next.
 
-**5. Hear many voices, not just one.** Every word is recorded by 10 natural American voices. In the games, voices rotate so you never hear the same speaker twice in a row. Hearing many different voices is one of the best-supported ways to train the ear ([HVPT research](https://www.cambridge.org/core/product/6ABB8C1F32D88D53EA8D05A4565E76F6/core-reader)). You can also choose one voice, a random voice, or your phone's built-in voice.
+**5. Practice what you miss.** Word pairs, Find the vowel and Letter speed pick weak sounds and letters more often (100 minus the score, so strong ones still come back now and then). From the scores screen or the AI coach, these games can open focused on one sound and the one you mix it up with, e.g. mostly /ɪ/ vs /i/ pairs. A focused session still mixes in other items, so the answer never becomes predictable. Spelling has no focus mode yet.
+
+**6. Get a coach's report.** The AI coach sends your scored summary (never raw answers) to Claude on Amazon Bedrock and shows strengths, weak sounds and a practice plan, in Turkish. Each step opens the right game, focused on that step's sounds (Spelling opens normally).
+
+**7. Hear many voices, not just one.** Every word is recorded by 10 natural American voices. In the games, voices rotate so you never hear the same speaker twice in a row. Hearing many different voices is one of the best-supported ways to train the ear ([HVPT research](https://www.cambridge.org/core/product/6ABB8C1F32D88D53EA8D05A4565E76F6/core-reader)). You can also choose one voice, a random voice, or your phone's built-in voice.
 
 ## How it works
 
@@ -81,7 +85,7 @@ CMU Pronouncing Dictionary + 10k most frequent English words
 - [ ] Type & Listen: type any sentence, hear it, see the IPA (Lambda + Polly)
 - [ ] Listening in context: fast speech and words inside sentences
 - [x] Scores per sound and per letter, with your most common mix-ups
-- [ ] Adaptive practice: the sounds and letters you miss most come back more often
+- [x] Adaptive practice: weak sounds and letters come up more often, and Word pairs, Find the vowel and Letter speed can open focused on a few sounds or letters
 - [ ] TestFlight release
 
 ## Run locally
