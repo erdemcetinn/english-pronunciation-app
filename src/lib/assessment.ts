@@ -1,7 +1,7 @@
 import type { ProgressSummary } from './progress-summary.ts';
 
 /** A new report unlocks after this many answers since the last one. */
-export const MIN_NEW_ANSWERS = 50;
+export const MIN_NEW_ANSWERS = 30;
 /** API Gateway stops at 29 s; leave room for the network. */
 const REQUEST_TIMEOUT_MS = 35_000;
 

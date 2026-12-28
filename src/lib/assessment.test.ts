@@ -42,9 +42,9 @@ test('parseAssessmentResponse rejects malformed data and unknown games', () => {
 });
 
 test('answersUntilNextAssessment counts down from MIN_NEW_ANSWERS since the last report', () => {
-  assert.equal(MIN_NEW_ANSWERS, 50);
-  assert.equal(answersUntilNextAssessment(30, 0), 20);
-  assert.equal(answersUntilNextAssessment(120, 60), 0);
+  assert.equal(MIN_NEW_ANSWERS, 30);
+  assert.equal(answersUntilNextAssessment(10, 0), 20);
+  assert.equal(answersUntilNextAssessment(90, 60), 0);
   assert.equal(answersUntilNextAssessment(200, 60), 0);
 });
 
