@@ -58,3 +58,6 @@ infra/*.tfvars
 infra/.build/
 .env
 
+
+# Imported books (copyrighted, stored in S3 only)
+data/books/
