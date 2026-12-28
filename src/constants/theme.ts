@@ -1,20 +1,28 @@
+// Schwa brand: violet accent, lime highlight, ink text.
+export const Brand = {
+  violet: '#5B3DF5',
+  lime: '#D4FF3F',
+  ink: '#1A1238',
+  coral: '#FF7A59',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#11181C',
-    textSecondary: '#60646C',
+    text: Brand.ink,
+    textSecondary: '#5E5875',
     background: '#FFFFFF',
-    tile: '#F0F0F3',
-    tilePressed: '#E0E1E6',
-    accent: '#208AEF',
+    tile: '#F2F0FE',
+    tilePressed: '#E4DFFD',
+    accent: Brand.violet,
     warning: '#E5484D',
   },
   dark: {
-    text: '#ECEDEE',
-    textSecondary: '#B0B4BA',
-    background: '#000000',
-    tile: '#212225',
-    tilePressed: '#2E3135',
-    accent: '#4FA3F7',
+    text: '#F2F0FF',
+    textSecondary: '#B3ADCC',
+    background: '#0E0A1F',
+    tile: '#1E1838',
+    tilePressed: '#2A2350',
+    accent: '#7C66FF',
     warning: '#FF6369',
   },
 } as const;

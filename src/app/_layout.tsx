@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { Brand } from '@/constants/theme';
 import { loadSkillLogs } from '@/lib/skill-store';
 import { loadVoiceMode } from '@/lib/voice-settings';
 
@@ -9,7 +10,7 @@ void loadSkillLogs();
 
 export default function RootLayout() {
   return (
-    <NativeTabs>
+    <NativeTabs tintColor={Brand.violet}>
       <NativeTabs.Trigger name="(sounds)">
         <NativeTabs.Trigger.Label>Sounds</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="waveform" md="graphic_eq" />

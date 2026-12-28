@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/cover.png" alt="Every English sound, learned by ear: a map of all 41 sounds colored by score, with an AI coach tip" width="100%">
+  <img src="docs/images/cover.png" alt="Schwa. Every English sound, learned by ear: a map of all 41 sounds colored by score, with an AI coach tip" width="100%">
 </p>
 
-# English Pronunciation App
+# Schwa: English pronunciation trainer
 
 **Train your ear to hear every sound of American English, so you can understand it and say it clearly.**
 
