@@ -7,14 +7,20 @@ import { soundLabel } from '@/constants/skill-labels';
 import { VoiceChip } from '@/components/voice-chip';
 import { GROUP_LABELS } from '@/constants/groups';
 import { Radius, Spacing } from '@/constants/theme';
+import { MINIMAL_PAIRS } from '@/data/minimal-pairs';
 import { getPhonemeById } from '@/data/phonemes';
+import { GAME_VOWEL_IDS } from '@/data/vowel-distractors';
 import { getPracticeWords } from '@/data/words';
 import { useSeenWords } from '@/hooks/use-seen-words';
 import { useTheme } from '@/hooks/use-theme';
 import type { SeenMap } from '@/lib/practice-session';
 import { playWord } from '@/lib/play-word';
+import { focusParam } from '@/lib/practice-focus';
 import { soundScore } from '@/lib/skill-score';
 import { useSkillLog } from '@/lib/skill-store';
+
+/** Sounds that appear in at least one minimal pair, so Word pairs has something to drill. */
+const SOUNDS_IN_PAIRS: ReadonlySet<string> = new Set(MINIMAL_PAIRS.flatMap((p) => p.contrast));
 
 export default function PhonemeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,6 +39,11 @@ export default function PhonemeDetailScreen() {
   }
 
   const subtitle = [GROUP_LABELS[phoneme.group], phoneme.subgroup].filter(Boolean).join(' · ');
+  const focus = focusParam('pairs', [phoneme.id]);
+  const games = [
+    SOUNDS_IN_PAIRS.has(phoneme.id) && { pathname: '/test/pairs' as const, label: '🎯 Word pairs' },
+    GAME_VOWEL_IDS.includes(phoneme.id) && { pathname: '/test/vowel' as const, label: '🎯 Find the vowel' },
+  ].filter((game) => game !== false);
 
   return (
     <ScrollView
@@ -60,6 +71,21 @@ export default function PhonemeDetailScreen() {
         <Text style={[styles.seenCount, { color: colors.textSecondary }]}>
           {countSeen(seen, getPracticeWords(phoneme.id))} / {getPracticeWords(phoneme.id).length} words seen
         </Text>
+      )}
+
+      {games.length > 0 && focus && (
+        <View style={styles.gameRow}>
+          {games.map((game) => (
+            <Pressable
+              key={game.pathname}
+              onPress={() => router.push({ pathname: game.pathname, params: { focus } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${game.label.replace('🎯 ', '')}, focused on this sound`}
+              style={({ pressed }) => [styles.gameButton, { backgroundColor: pressed ? colors.tilePressed : colors.tile }]}>
+              <Text style={[styles.gameText, { color: colors.accent }]}>{game.label}</Text>
+            </Pressable>
+          ))}
+        </View>
       )}
 
       <View style={styles.spaced}>
@@ -156,6 +182,9 @@ const styles = StyleSheet.create({
   practice: { paddingVertical: Spacing.md, borderRadius: Radius.lg, alignItems: 'center' },
   seenCount: { textAlign: 'center', fontSize: 13 },
   practiceText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
+  gameRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
+  gameButton: { flex: 1, paddingVertical: Spacing.sm + 4, borderRadius: Radius.lg, alignItems: 'center' },
+  gameText: { fontSize: 16, fontWeight: '600' },
   play: { fontSize: 18 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg },
