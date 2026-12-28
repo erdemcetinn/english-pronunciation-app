@@ -133,26 +133,82 @@ Every word is recorded by 10 natural American voices, and the games rotate them 
 - [ ] Listening in context: fast speech and words inside sentences
 - [ ] TestFlight release
 
-## Run locally
+## Run it yourself
+
+The repo has **no keys or URLs of mine**. You can run the app with nothing set up, then add your own AWS account for the extra features. Each step is optional.
+
+| Level | What you get | What you need |
+|---|---|---|
+| 1. Just run it | Sound map, all games, scores, adaptive practice. Words are spoken by your phone's built-in voice. | Node.js 20+, the Expo Go app on your phone |
+| 2. Real voices | 10 Amazon Polly neural voices instead of the phone voice | Your own AWS account |
+| 3. AI coach | A personal report: weak sounds, strengths and what to practice next | Your own AWS account with Amazon Bedrock access |
+
+### 1. Just run it
 
 ```bash
+git clone https://github.com/erdemcetinn/english-pronunciation-app.git
+cd english-pronunciation-app
 npm install
-cp .env.example .env    # set EXPO_PUBLIC_AUDIO_BASE_URL (or leave it out to use the device voice)
 npx expo start
 ```
 
-Scan the QR code with your iPhone camera to open the app in Expo Go. The AI coach is optional and needs the two `EXPO_PUBLIC_ASSESSMENT_*` values from Terraform.
+Scan the QR code with your phone camera (iPhone) or the Expo Go app (Android). No `.env` file is needed: without one, the app uses the device voice and the AI coach says it is not set up.
+
+### 2 and 3. Connect your own AWS account
+
+Everything below runs in **your** AWS account and is billed to you. Costs for personal use are small (S3 + CloudFront for the audio, a few cents per AI coach report), but set an AWS budget alert anyway.
+
+**Before you start**
+
+- Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and [Terraform](https://developer.hashicorp.com/terraform/install) (1.6+).
+- Sign in with your own credentials: `aws configure` (or `aws sso login`). Check with `aws sts get-caller-identity`. Terraform and the scripts use these credentials; nothing is read from this repo.
+- For the AI coach: in the Amazon Bedrock console (us-east-1), make sure Anthropic Claude models are enabled for your account. The default model is set in `infra/variables.tf` (`assessment_model_id`); change it if your account offers a different one.
+
+**Deploy**
+
+```bash
+# AI coach backend dependencies (they are zipped into the Lambda)
+cd lambda/assessment && npm install && cd ../..
+
+# Create the S3 bucket, CloudFront, API Gateway, Lambda and IAM role in your account
+cd infra
+terraform init
+terraform apply
+cd ..
+
+# Generate the Polly audio into your bucket (one time; takes a while)
+npm run generate:audio -- --bucket "$(cd infra && terraform output -raw audio_bucket)"
+```
+
+**Point the app at your backend**
+
+```bash
+cp .env.example .env
+```
+
+Fill in `.env` with your own values:
+
+```bash
+cd infra
+terraform output -raw audio_base_url       # -> EXPO_PUBLIC_AUDIO_BASE_URL
+terraform output -raw assessment_url       # -> EXPO_PUBLIC_ASSESSMENT_URL
+terraform output -raw assessment_api_key   # -> EXPO_PUBLIC_ASSESSMENT_API_KEY
+```
+
+Restart `npx expo start`. `.env` and the Terraform state are in `.gitignore`, so your values never get committed.
+
+> **Good to know:** `EXPO_PUBLIC_*` values are built into the app bundle, so the API key is not a real secret once you share a build. That is why the API has a daily quota (`assessment_daily_quota`, default 20 reports per day) that caps your Bedrock bill. Do not hand out builds made with your key unless you are fine with that quota being used.
+
+**Remove everything later:** `cd infra && terraform destroy` (empty the audio bucket first).
 
 <details>
-<summary>Rebuild data, audio and the AI coach backend</summary>
+<summary>Rebuild the word data and run the tests</summary>
 
 ```bash
 npm run build:words         # needs data/raw/cmudict.dict and the frequency list (see script header)
 npm run verify:phonemes
 npm test
-cd lambda/assessment && npm install && npm test && cd ../..
-cd infra && terraform apply # S3 + CloudFront + AI coach (API Gateway, Lambda, IAM)
-npm run generate:audio -- --bucket <bucket name>
+cd lambda/assessment && npm test
 ```
 </details>
 

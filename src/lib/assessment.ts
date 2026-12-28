@@ -28,7 +28,7 @@ const ERRORS = {
   generic: 'Değerlendirme alınamadı. Biraz sonra tekrar dene.',
   network: 'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.',
   dailyLimit: 'Bugünkü değerlendirme hakkın doldu. Yarın tekrar dene.',
-  notConfigured: 'Değerlendirme servisi ayarlanmamış.',
+  notConfigured: 'AI coach ayarlanmamış. Kendi AWS hesabını bağlamak için README’deki "Run it yourself" bölümüne bak.',
 } as const;
 
 const isString = (v: unknown): v is string => typeof v === 'string';
