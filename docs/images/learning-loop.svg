@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">The learning loop</title>
+  <desc id="desc">Learn a sound, train your ear with games, get scored per sound, get an AI coach report, then practice your weak sounds in focus, and repeat.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8aa3a6"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#1f3b40" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .ipa { font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Lucida Grande", "Segoe UI", serif; }
+      .step { font-size: 14px; font-weight: 700; letter-spacing: 1.5px; }
+      .name { font-size: 24px; font-weight: 800; fill: #16353a; }
+      .line { font-size: 15px; fill: #4a5a5d; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="470" rx="24" fill="#f7fafa"/>
+  <text x="600" y="58" text-anchor="middle" font-size="28" font-weight="800" fill="#16353a">How the app teaches</text>
+  <text x="600" y="88" text-anchor="middle" font-size="17" fill="#4a5a5d">Every answer feeds the next round, so practice goes where you need it.</text>
+
+  <!-- Five steps -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="130" width="196" height="210" rx="18" fill="#ffffff"/>
+    <rect x="270" y="130" width="196" height="210" rx="18" fill="#ffffff"/>
+    <rect x="500" y="130" width="196" height="210" rx="18" fill="#ffffff"/>
+    <rect x="730" y="130" width="196" height="210" rx="18" fill="#ffffff"/>
+    <rect x="960" y="130" width="196" height="210" rx="18" fill="#ffffff"/>
+  </g>
+  <g>
+    <rect x="40" y="130" width="196" height="8" rx="4" fill="#1f6f78"/>
+    <rect x="270" y="130" width="196" height="8" rx="4" fill="#2d8a7f"/>
+    <rect x="500" y="130" width="196" height="8" rx="4" fill="#c2622f"/>
+    <rect x="730" y="130" width="196" height="8" rx="4" fill="#7a4b9c"/>
+    <rect x="960" y="130" width="196" height="8" rx="4" fill="#1f6f78"/>
+  </g>
+
+  <!-- 1 Learn -->
+  <text x="62" y="172" class="step" fill="#1f6f78">STEP 1</text>
+  <text x="62" y="204" class="name">Learn</text>
+  <text x="62" y="236" class="line">A map of all 41 sounds,</text>
+  <text x="62" y="258" class="line">with IPA and examples.</text>
+  <text x="62" y="280" class="line">15 don't exist in Turkish.</text>
+  <text x="62" y="318" class="ipa" font-size="26" fill="#1f6f78">θ ð æ ɪ ʊ</text>
+
+  <!-- 2 Train -->
+  <text x="292" y="172" class="step" fill="#2d8a7f">STEP 2</text>
+  <text x="292" y="204" class="name">Train</text>
+  <text x="292" y="236" class="line">Listening games:</text>
+  <text x="292" y="258" class="line">word pairs, vowels,</text>
+  <text x="292" y="280" class="line">letter names, spelling.</text>
+  <text x="292" y="318" font-size="15" font-weight="700" fill="#2d8a7f">10 voices, rotating</text>
+
+  <!-- 3 Measure -->
+  <text x="522" y="172" class="step" fill="#c2622f">STEP 3</text>
+  <text x="522" y="204" class="name">Measure</text>
+  <text x="522" y="236" class="line">Every answer scores</text>
+  <text x="522" y="258" class="line">the sound 0-100 and</text>
+  <text x="522" y="280" class="line">records what you picked.</text>
+  <g font-size="14" font-weight="700">
+    <rect x="522" y="300" width="44" height="26" rx="13" fill="#fde4e4"/>
+    <text x="544" y="318" text-anchor="middle" fill="#c23b3b">38</text>
+    <rect x="574" y="300" width="44" height="26" rx="13" fill="#fdf0dc"/>
+    <text x="596" y="318" text-anchor="middle" fill="#b86e12">67</text>
+    <rect x="626" y="300" width="44" height="26" rx="13" fill="#e1f3e6"/>
+    <text x="648" y="318" text-anchor="middle" fill="#2c8a4a">94</text>
+  </g>
+
+  <!-- 4 Coach -->
+  <text x="752" y="172" class="step" fill="#7a4b9c">STEP 4</text>
+  <text x="752" y="204" class="name">Coach</text>
+  <text x="752" y="236" class="line">An AI coach reads your</text>
+  <text x="752" y="258" class="line">scores and mix-ups and</text>
+  <text x="752" y="280" class="line">writes a practice plan.</text>
+  <text x="752" y="318" font-size="15" font-weight="700" fill="#7a4b9c">Claude on Bedrock</text>
+
+  <!-- 5 Focus -->
+  <text x="982" y="172" class="step" fill="#1f6f78">STEP 5</text>
+  <text x="982" y="204" class="name">Focus</text>
+  <text x="982" y="236" class="line">Weak sounds come back</text>
+  <text x="982" y="258" class="line">more often, or drill one</text>
+  <text x="982" y="280" class="line">contrast on its own.</text>
+  <text x="982" y="318" class="ipa" font-size="20" font-weight="700" fill="#1f6f78">/ɪ/ vs /i/</text>
+
+  <!-- Forward arrows -->
+  <g stroke="#8aa3a6" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+    <line x1="238" y1="235" x2="266" y2="235"/>
+    <line x1="468" y1="235" x2="496" y2="235"/>
+    <line x1="698" y1="235" x2="726" y2="235"/>
+    <line x1="928" y1="235" x2="956" y2="235"/>
+  </g>
+
+  <!-- Return arrow: Focus back to Train -->
+  <path d="M1058 344 C1058 420, 368 420, 368 348" stroke="#1f6f78" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>
+  <rect x="560" y="392" width="300" height="34" rx="17" fill="#e3f1f2"/>
+  <text x="710" y="415" text-anchor="middle" font-size="16" font-weight="700" fill="#1f6f78">Practice again, scores update</text>
+</svg>

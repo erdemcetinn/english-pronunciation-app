@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture</title>
+  <desc id="desc">Build once: CMU dictionary and a frequency list feed a build script, Amazon Polly renders 31,000 clips into a private S3 bucket behind CloudFront. At run time the Expo app streams and caches the clips, and sends a scored summary through API Gateway and Lambda to Claude on Amazon Bedrock for the AI coach.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8aa3a6"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1f3b40" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .lane { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; }
+      .title { font-size: 17px; font-weight: 800; fill: #16353a; }
+      .sub { font-size: 13.5px; fill: #4a5a5d; }
+      .flow { stroke: #8aa3a6; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .label { font-size: 13px; fill: #4a5a5d; font-style: italic; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="560" rx="24" fill="#f7fafa"/>
+
+  <!-- Lane backgrounds -->
+  <rect x="24" y="24" width="1152" height="200" rx="18" fill="#eef5f5"/>
+  <rect x="24" y="244" width="1152" height="292" rx="18" fill="#f6f1fa"/>
+  <text x="48" y="54" class="lane" fill="#1f6f78">BUILD ONCE  ·  AUDIO PIPELINE</text>
+  <text x="230" y="274" class="lane" fill="#7a4b9c">RUN TIME  ·  ON THE PHONE</text>
+
+  <!-- Build lane boxes -->
+  <g filter="url(#shadow)" fill="#ffffff">
+    <rect x="48" y="80" width="200" height="110" rx="14"/>
+    <rect x="288" y="80" width="200" height="110" rx="14"/>
+    <rect x="528" y="80" width="200" height="110" rx="14"/>
+    <rect x="768" y="80" width="170" height="110" rx="14"/>
+    <rect x="978" y="80" width="174" height="110" rx="14"/>
+  </g>
+  <text x="66" y="114" class="title">Pronunciation data</text>
+  <text x="66" y="140" class="sub">CMU dictionary</text>
+  <text x="66" y="160" class="sub">10k frequent words</text>
+
+  <text x="306" y="114" class="title">Build script</text>
+  <text x="306" y="140" class="sub">ARPAbet → IPA, stress</text>
+  <text x="306" y="160" class="sub">3,048 words, 460 pairs</text>
+
+  <text x="546" y="114" class="title">Amazon Polly</text>
+  <text x="546" y="140" class="sub">10 neural US voices</text>
+  <text x="546" y="160" class="sub">SSML phoneme = shown IPA</text>
+
+  <text x="786" y="114" class="title">Amazon S3</text>
+  <text x="786" y="140" class="sub">31,000 mp3 clips</text>
+  <text x="786" y="160" class="sub">private bucket</text>
+
+  <text x="996" y="114" class="title">CloudFront</text>
+  <text x="996" y="140" class="sub">CDN, origin access</text>
+  <text x="996" y="160" class="sub">control</text>
+
+  <g>
+    <line class="flow" x1="250" y1="135" x2="284" y2="135"/>
+    <line class="flow" x1="490" y1="135" x2="524" y2="135"/>
+    <line class="flow" x1="730" y1="135" x2="764" y2="135"/>
+    <line class="flow" x1="940" y1="135" x2="974" y2="135"/>
+  </g>
+
+  <!-- Phone -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="300" width="250" height="210" rx="30" fill="#16353a"/>
+    <rect x="72" y="312" width="226" height="186" rx="22" fill="#ffffff"/>
+  </g>
+  <text x="185" y="350" text-anchor="middle" class="title">Expo app</text>
+  <text x="185" y="374" text-anchor="middle" class="sub">React Native, TypeScript</text>
+  <text x="185" y="410" text-anchor="middle" class="sub">Scores per sound</text>
+  <text x="185" y="432" text-anchor="middle" class="sub">Audio cache + prefetch</text>
+  <text x="185" y="454" text-anchor="middle" class="sub">Adaptive picking</text>
+  <text x="185" y="476" text-anchor="middle" class="sub">All on device</text>
+
+  <!-- Audio path: CloudFront down to phone -->
+  <path class="flow" d="M1065 192 L1065 228 L185 228 L185 296"/>
+  <rect x="520" y="214" width="190" height="28" rx="14" fill="#ffffff"/>
+  <text x="615" y="233" text-anchor="middle" class="label">clips, downloaded once</text>
+
+  <!-- AI coach path -->
+  <g filter="url(#shadow)" fill="#ffffff">
+    <rect x="420" y="352" width="200" height="110" rx="14"/>
+    <rect x="680" y="352" width="200" height="110" rx="14"/>
+    <rect x="940" y="352" width="212" height="110" rx="14"/>
+  </g>
+  <text x="438" y="386" class="title">API Gateway</text>
+  <text x="438" y="412" class="sub">API key</text>
+  <text x="438" y="432" class="sub">20 requests a day</text>
+
+  <text x="698" y="386" class="title">AWS Lambda</text>
+  <text x="698" y="412" class="sub">validates the summary</text>
+  <text x="698" y="432" class="sub">structured output</text>
+
+  <text x="958" y="386" class="title">Amazon Bedrock</text>
+  <text x="958" y="412" class="sub">Claude Opus 4.6</text>
+  <text x="958" y="432" class="sub">writes the report</text>
+
+  <line class="flow" x1="312" y1="407" x2="416" y2="407"/>
+  <line class="flow" x1="622" y1="407" x2="676" y2="407"/>
+  <line class="flow" x1="882" y1="407" x2="936" y2="407"/>
+  <text x="364" y="394" text-anchor="middle" class="label">scores</text>
+
+  <path class="flow" d="M1046 464 L1046 500 L330 500 L330 460" />
+  <rect x="580" y="486" width="240" height="28" rx="14" fill="#f6f1fa"/>
+  <text x="700" y="505" text-anchor="middle" class="label">coach report, in Turkish</text>
+
+  <text x="1152" y="296" text-anchor="end" font-size="13" fill="#7a4b9c">Infrastructure as code: Terraform</text>
+</svg>

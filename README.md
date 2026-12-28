@@ -1,79 +1,123 @@
 # English Pronunciation App
 
-**Learn the sounds of American English, train your ear to tell them apart, and say them clearly.**
+**Train your ear to hear every sound of American English, so you can understand it and say it clearly.**
 
-Most learners stall at the same point: they know the words, but they can't hear the difference between *ship* and *sheep*, and they can't produce sounds their native language doesn't have. Because people tend to say what they hear, fixing the ear also fixes the mouth. That's why this app trains **sounds** rather than vocabulary. Understanding fast speech gets easier, and speaking becomes clearer.
+<p align="center">
+  <img src="docs/images/hero.svg" alt="Hear the difference: ship /ʃɪp/ versus sheep /ʃip/" width="100%">
+</p>
 
 <p>
   <img alt="React Native" src="https://img.shields.io/badge/React%20Native-Expo%20SDK%2058-1f6f78">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-1f6f78">
   <img alt="Amazon Polly" src="https://img.shields.io/badge/Amazon%20Polly-10%20neural%20voices-c2622f">
-  <img alt="AWS" src="https://img.shields.io/badge/S3%20%2B%20CloudFront-Terraform-7a4b9c">
+  <img alt="Amazon Bedrock" src="https://img.shields.io/badge/Amazon%20Bedrock-Claude-7a4b9c">
+  <img alt="AWS" src="https://img.shields.io/badge/AWS-Terraform-7a4b9c">
   <img alt="Tests" src="https://img.shields.io/badge/tests-84%20passing-1f6f78">
 </p>
 
-> 🚧 In active development. Sound map, practice and three listening games and a spelling game work today. Type & Listen is next.
+> 🚧 In active development. The sound map, four listening games, per-sound scores, adaptive practice and the AI coach work today. Type & Listen is next.
 
 ---
 
-## What the app does
+## Why this app
 
-**1. Learn every sound.** A sound map of all 41 sounds of American English, grouped the way phoneticians group them: vowels, diphthongs, plosives, fricatives and the rest. Sounds that don't exist in Turkish are marked, so you know where to start. Tap a sound to see example words with their IPA and the sounds it's most often confused with.
+Most learners stall at the same point. They know the words, but they can't hear the difference between *ship* and *sheep*, *three* and *tree*, *bad* and *bed*. Their native language doesn't have those sounds, so the ear files both under one, and the mouth follows the ear.
 
-**2. Practice with a growing word list.** "Practice this sound" gives you 20 words at a time from a pool of up to 150 words per sound. About 70% of each set is new and 30% is review, so you're never stuck repeating the same list. Hide the word or the IPA and guess from sound alone.
+This app trains **sounds, not vocabulary**. It's built around four ideas from pronunciation research:
 
-**3. Train your ear with games.**
-- **Word pairs:** hear a word, pick it: *ship* or *sheep*? *three* or *tree*? *van* or *fan*? 463 minimal pairs built around the contrasts learners mix up most.
-- **Find the vowel:** hear a word, see its IPA with the vowel missing (/ʃ _ p/), and choose between the sound and its two closest look-alikes.
-- **Letter names:** A says /eɪ/, E says /i/, I says /aɪ/, a classic trap for Turkish speakers when spelling names or emails. *Speed* mode plays a letter and times how fast you tap it, with a vowel set (A E I, + O U) and a wider set (B C D F G J M N P R S U V Y).
-- **Spelling:** a word is dictated letter by letter, the way names and emails are spelled on the phone. You see one blank per letter and pick letters from a small bank of reusable tiles (with look-alike decoys like E/I or G/J). The next letter plays as soon as you pick the current one.
+- **Being understood matters more than sounding native.** The goal is intelligibility, not a perfect accent.
+- **Some contrasts matter more than others.** Pairs that change meaning in everyday words, like /ɪ/ vs /i/ or /æ/ vs /ɛ/, come first. That's the idea of *functional load*.
+- **Many voices beat one voice.** Hearing the same contrast from many speakers is one of the best-supported ways to train the ear ([high variability phonetic training](https://www.cambridge.org/core/product/6ABB8C1F32D88D53EA8D05A4565E76F6/core-reader)).
+- **Practice goes where you miss.** Every answer is measured, and the next rounds lean toward your weak sounds.
 
-**4. See where you're weak.** Every answer in the games is scored. Each sound gets a 0-100 score on the sound map (share of correct answers in your last 20, with the sound you mix it up with most), and a Letters view scores each letter name by speed and accuracy. Red, orange and green badges show what to practice next.
+It's made with Turkish speakers in mind. The 15 English sounds that don't exist in Turkish are marked, and the letter-name games target classic traps like E /i/ vs I /aɪ/.
 
-**5. Practice what you miss.** Word pairs, Find the vowel and Letter speed pick weak sounds and letters more often (100 minus the score, so strong ones still come back now and then). From the scores screen or the AI coach, these games can open focused on one sound and the one you mix it up with, e.g. mostly /ɪ/ vs /i/ pairs. A focused session still mixes in other items, so the answer never becomes predictable. Spelling has no focus mode yet.
+## How it teaches
 
-**6. Get a coach's report.** The AI coach sends your scored summary (never raw answers) to Claude on Amazon Bedrock and shows strengths, weak sounds and a practice plan, in Turkish. Each step opens the right game, focused on that step's sounds (Spelling opens normally).
+<p align="center">
+  <img src="docs/images/learning-loop.svg" alt="The learning loop: learn, train, measure, coach, focus, and repeat" width="100%">
+</p>
 
-**7. Hear many voices, not just one.** Every word is recorded by 10 natural American voices. In the games, voices rotate so you never hear the same speaker twice in a row. Hearing many different voices is one of the best-supported ways to train the ear ([HVPT research](https://www.cambridge.org/core/product/6ABB8C1F32D88D53EA8D05A4565E76F6/core-reader)). You can also choose one voice, a random voice, or your phone's built-in voice.
+1. **Learn.** Explore a map of all 41 sounds, see each one in IPA with example words, and hear them.
+2. **Train.** Play short listening games. Every word is spoken by a different natural voice each time.
+3. **Measure.** Each answer updates a 0-100 score for that sound and records what you picked instead, so the app knows *what* you mix up, not just *that* you missed.
+4. **Coach.** When you want a bigger picture, the AI coach turns your scores into a short report and a practice plan.
+5. **Focus.** Weak sounds come back more often on their own, or you can drill one contrast at a time. Then the loop starts again with fresh scores.
 
-## How it works
+## Features
 
-```
-CMU Pronouncing Dictionary + 10k most frequent English words
-        │
-        ▼  build script: ARPAbet → IPA, stress marks, word pools, minimal pairs
-        │
-  words.json (3,000+ words with IPA) · minimal-pairs.json (463 pairs)
-        │
-        ▼  generator: Amazon Polly, SSML <phoneme> forces the exact IPA shown in the app
-        │
-  ~30,000 mp3 clips  →  private S3 bucket  →  CloudFront
-        │
-        ▼
-  App downloads each clip once, caches it on the phone, prefetches the next words
-```
+### 🗺️ Sound map
+All 41 sounds of American English, grouped the way phoneticians group them: monophthongs, diphthongs, plosives, affricates, nasals, fricatives and approximants. Each sound has its IPA, example words with audio, the sounds it's most often confused with, your current score, and a badge when it doesn't exist in Turkish.
 
-## Engineering highlights
+### 📚 Practice lists
+"Practice this sound" gives you 20 words at a time from a pool of up to 150 per sound. About 70% of each set is new and 30% is review. You can hide the word or the IPA and guess from the sound alone.
 
-**What you see is what you hear.** Many English words have more than one pronunciation (*read*, *live*, *record*). Every clip is generated with an SSML `<phoneme>` tag built from the IPA the app shows, so the audio can't contradict the transcription.
+### 👂 Listening games
+| Game | What you do | What it trains |
+|---|---|---|
+| **Word pairs** | Hear a word and pick it: *ship* or *sheep*? *three* or *tree*? | 460 minimal pairs across 28 contrasts |
+| **Find the vowel** | Hear a word, see its IPA with the vowel missing (/ʃ _ p/), pick the vowel | Stressed vowels against their two closest look-alikes |
+| **Letter names: speed** | Hear a letter name and tap it as fast as you can | A /eɪ/, E /i/, I /aɪ/ and the consonant traps (G/J, B/V…) |
+| **Spelling** | A word is dictated letter by letter, as on a phone call; fill in the blanks | Spelling names and emails out loud |
 
-**Pre-generated audio, near-zero running cost.** All clips are synthesized once (about $3 of Polly), stored in a private S3 bucket and served through CloudFront. There's no server in the request path, and repeat plays come straight from the phone's cache.
+### 📊 Scores
+Every answer in the games is scored. Each sound gets a 0-100 score from your last 20 answers, so improvement shows up quickly, along with the sound you confuse it with most. Letters are scored on speed and accuracy. Red, orange and green badges show what to work on next.
 
-**Data pipeline, not hand-typed lists.** Word pools, IPA and minimal pairs are generated from the CMU dictionary and a frequency list. Pairs are found automatically by bucketing pronunciations, so every pair differs in exactly one sound with the same stress pattern.
+### 🎯 Adaptive practice and focus mode
+- **Adaptive picking.** Word pairs, Find the vowel and Letter speed choose weak items more often. An item's weight is 100 minus its score, so a sound at 30 comes up about five times as often as one at 90, while strong sounds still return now and then.
+- **Focus mode.** Open a game focused on one sound and its usual mix-up, e.g. mostly /ɪ/ vs /i/ pairs. Start it from a sound's page, from the scores screen ("Practice this sound") or from the AI coach. A focused session still mixes in other items, so the answer is never predictable and the score stays honest.
 
-**Small, tested logic.** Session building (70/30 new vs. review), the shuffle-bag voice rotation, stress detection and the ARPAbet-to-IPA converter are pure functions covered by unit tests.
+### 🧑‍🏫 AI coach
+One tap sends a small, already-scored summary of your progress (never raw answers) to Claude and returns a report in Turkish:
+
+- a short overview,
+- up to five strengths,
+- up to five weak points, each with the reason (your score and what you mix it up with),
+- a practice plan where every step opens the right game, already focused.
+
+Example weak point, from a test summary:
+
+> **/ɪ/** · Skor %45 ve 20 denemede 8 kez /i/ ile karıştırdın. Bu, İngilizcede anlam değiştiren en önemli ayrımlardan biri (ship/sheep gibi). İyi haber: trendin +20 puan, yani son denemelerde ilerliyorsun.
+>
+> *(Score 45%, mixed up with /i/ 8 times in 20 tries. One of the most important meaning-changing contrasts in English. Good news: your trend is +20, so you're improving.)*
+
+A new report unlocks after 30 more answers, and the server allows 20 requests a day.
+
+### 🔊 Ten voices
+Every word is recorded by 10 natural American voices, and the games rotate them so you rarely hear the same speaker twice in a row. You can also pick a single voice or your phone's built-in voice.
+
+## Architecture
+
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="Architecture: audio pipeline built once into S3 and CloudFront; on the phone, the Expo app plays cached clips and sends scores through API Gateway and Lambda to Claude on Amazon Bedrock" width="100%">
+</p>
+
+### Engineering highlights
+
+**What you see is what you hear.** Many English words have more than one pronunciation (*read*, *live*, *record*). Every clip is generated with an SSML `<phoneme>` tag built from the IPA the app shows, so the audio can never contradict the transcription.
+
+**Pre-generated audio, near-zero running cost.** All 31,000 clips were synthesized once (about $3 of Polly), stored in a private S3 bucket and served through CloudFront. No server sits in the audio path, and repeat plays come from the phone's cache.
+
+**Data pipeline, not hand-typed lists.** Word pools, IPA and minimal pairs are generated from the CMU Pronouncing Dictionary and a frequency list. Pairs are found automatically, so each one differs in exactly one sound with the same stress pattern.
+
+**The phone computes, the model interprets.** Scores, mix-ups and trends are calculated on the device by tested code. Claude only reads that summary and explains it; it never has to calculate anything. Its answer is constrained to a JSON schema (structured output) and validated again in the app before it's shown.
+
+**Cost and abuse limits by design.** The coach endpoint needs an API key and has a hard daily quota in API Gateway, and the Lambda role can call only one model. A typical report costs a few cents.
+
+**Small, tested logic.** Session building, voice rotation, stress detection, ARPAbet-to-IPA conversion, scoring, adaptive weights, focus filtering and the coach's request handling are pure functions covered by unit tests (84 in the app, 8 in the Lambda).
 
 ## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Mobile | React Native, Expo SDK 58, TypeScript, Expo Router (native tabs) |
+| Mobile | React Native, Expo SDK 58, TypeScript (strict), Expo Router with native tabs |
 | Audio | expo-audio, expo-file-system (local cache), expo-speech (fallback) |
 | Speech synthesis | Amazon Polly, 10 neural en-US voices, SSML phoneme tags |
-| Delivery | Amazon S3 (private), Amazon CloudFront (origin access control) |
+| Audio delivery | Amazon S3 (private), Amazon CloudFront (origin access control) |
+| AI coach | Amazon API Gateway (API key, usage plan), AWS Lambda (Node.js), Amazon Bedrock (Claude), Zod |
 | Infrastructure | Terraform |
 | Pronunciation data | CMU Pronouncing Dictionary, ARPAbet → IPA |
-| Storage on device | AsyncStorage (seen words, voice preference) |
+| On-device storage | AsyncStorage (scores, seen words, last coach report, voice choice) |
 | Tests | Node test runner |
 
 ## Roadmap
@@ -82,10 +126,11 @@ CMU Pronouncing Dictionary + 10k most frequent English words
 - [x] Practice mode with rotating word sets
 - [x] 10-voice audio on S3 + CloudFront
 - [x] Listening games: Word pairs, Find the vowel, Letter names, Spelling
+- [x] Scores per sound and per letter, with your most common mix-ups
+- [x] Adaptive practice and focus mode (Word pairs, Find the vowel, Letter speed)
+- [x] AI coach report with a practice plan
 - [ ] Type & Listen: type any sentence, hear it, see the IPA (Lambda + Polly)
 - [ ] Listening in context: fast speech and words inside sentences
-- [x] Scores per sound and per letter, with your most common mix-ups
-- [x] Adaptive practice: weak sounds and letters come up more often, and Word pairs, Find the vowel and Letter speed can open focused on a few sounds or letters
 - [ ] TestFlight release
 
 ## Run locally
@@ -96,16 +141,17 @@ cp .env.example .env    # set EXPO_PUBLIC_AUDIO_BASE_URL (or leave it out to use
 npx expo start
 ```
 
-Scan the QR code with your iPhone camera to open the app in Expo Go.
+Scan the QR code with your iPhone camera to open the app in Expo Go. The AI coach is optional and needs the two `EXPO_PUBLIC_ASSESSMENT_*` values from Terraform.
 
 <details>
-<summary>Rebuild data and audio</summary>
+<summary>Rebuild data, audio and the AI coach backend</summary>
 
 ```bash
 npm run build:words         # needs data/raw/cmudict.dict and the frequency list (see script header)
 npm run verify:phonemes
 npm test
-cd infra && terraform apply # S3 + CloudFront
+cd lambda/assessment && npm install && npm test && cd ../..
+cd infra && terraform apply # S3 + CloudFront + AI coach (API Gateway, Lambda, IAM)
 npm run generate:audio -- --bucket <bucket name>
 ```
 </details>
